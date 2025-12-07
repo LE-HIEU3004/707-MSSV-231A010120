@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <title>NeonSteam – Cửa hàng game demo</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app" data-theme="dark">
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="brand">
+          <div class="logo-orb"></div>
+          <div class="brand-text">
+            <span class="brand-main">Neon<span>Steam</span></span>
+            <span class="brand-sub">Demo giao diện giống Steam – Frontend</span>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <div class="search-group">
+            <input id="searchInput" type="search" placeholder="Tìm game, thể loại, tag..." />
+          </div>
+          <div class="filter-group">
+            <select id="genreFilter">
+              <option value="">Tất cả thể loại</option>
+            </select>
+            <select id="sortSelect">
+              <option value="featured">Nổi bật</option>
+              <option value="price-asc">Giá tăng dần</option>
+              <option value="price-desc">Giá giảm dần</option>
+              <option value="rating-desc">Đánh giá cao</option>
+              <option value="alpha">Tên A–Z</option>
+            </select>
+          </div>
+          <button id="themeToggle" class="icon-btn" title="Đổi giao diện sáng/tối">
+            🌓
+          </button>
+          <button id="wishlistBtn" class="icon-btn" title="Danh sách yêu thích">
+            ❤ <span id="wishlistCount" class="badge">0</span>
+          </button>
+          <button id="cartBtn" class="primary-btn cart-btn" title="Giỏ hàng">
+            🛒 <span>Giỏ</span> (<span id="cartCount">0</span>)
+          </button>
+          <div class="user-pill">
+            <div class="avatar">P</div>
+            <span class="username">Khách</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main">
+      <!-- Hero -->
+      <section class="hero" id="heroSection">
+        <div class="hero-text">
+          <h1>Khám phá thư viện game PC cực đỉnh</h1>
+          <p>Giảm giá cuối tuần, game huyền thoại, indie chill và siêu phẩm AAA – tất cả nằm trong một giao diện lấy cảm hứng từ Steam, chạy hoàn toàn trên trình duyệt.</p>
+          <div class="hero-cta">
+            <button id="heroPlayBtn" class="primary-btn large">Xem game nổi bật</button>
+            <button id="heroRandomBtn" class="ghost-btn large">Gợi ý game ngẫu nhiên</button>
+          </div>
+          <div class="hero-meta">
+            <span>🔥 Hơn <strong id="gameCountLabel">0</strong> trò chơi</span>
+            <span>⭐ Đánh giá trung bình: <strong id="avgRatingLabel">0.0</strong></span>
+          </div>
+        </div>
+        <div class="hero-media">
+          <img id="heroImage" src="" alt="Game nổi bật" />
+          <div class="hero-overlay">
+            <h2 id="heroGameTitle"></h2>
+            <p id="heroGameDesc"></p>
+            <div class="hero-tags">
+              <span id="heroGameGenre"></span>
+              <span id="heroGamePrice"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quick filters -->
+      <section class="chips-row" aria-label="Bộ lọc nhanh">
+        <button class="chip" data-chip="top">Top đánh giá</button>
+        <button class="chip" data-chip="free">Miễn phí</</button>
+        <button class="chip" data-chip="new">Game mới</button>
+        <button class="chip" data-chip="co-op">Co-op</button>
+        <button class="chip" data-chip="open-world">Open world</button>
+        <button class="chip" data-chip="single-player">Single player</button>
+      </section>
+
+      <!-- Game grid + sidebar -->
+      <section class="content-layout">
+        <aside class="sidebar">
+          <h3>Bộ lọc nâng cao</h3>
+          <label class="checkbox-row">
+            <input type="checkbox" id="saleFilter" />
+            <span>Đang giảm giá</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="ownedFilter" />
+            <span>Đã sở hữu (demo)</span>
+          </label>
+
+          <h4>Giá tối đa</h4>
+          <input type="range" id="priceRange" min="0" max="80" value="80" />
+          <div class="range-label">
+            0$ – <span id="priceRangeValue">80</span>$
+          </div>
+
+          <h4>Nền tảng</h4>
+          <div class="pill-list" id="platformFilter">
+            <!-- render bằng JS -->
+          </div>
+        </aside>
+
+        <section class="game-section">
+          <div class="section-header">
+            <h2>Thư viện game</h2>
+            <span id="resultCount">0 kết quả</span>
+          </div>
+          <div id="gameGrid" class="game-grid" aria-live="polite"></div>
+        </section>
+      </section>
+    </main>
+
+    <!-- Cart drawer -->
+    <aside id="cartDrawer" class="drawer" aria-hidden="true">
+      <div class="drawer-header">
+        <h3>Giỏ hàng</h3>
+        <button class="icon-btn" id="cartCloseBtn">✕</button>
+      </div>
+      <div id="cartItems" class="drawer-body"></div>
+      <div class="drawer-footer">
+        <div class="totals">
+          <span>Tổng:</span>
+          <strong id="cartTotal">$0.00</strong>
+        </div>
+        <button id="checkoutBtn" class="primary-btn full">Thanh toán demo</button>
+      </div>
+    </aside>
+
+    <!-- Wishlist drawer -->
+    <aside id="wishlistDrawer" class="drawer" aria-hidden="true">
+      <div class="drawer-header">
+        <h3>Danh sách yêu thích</h3>
+        <button class="icon-btn" id="wishlistCloseBtn">✕</button>
+      </div>
+      <div id="wishlistItems" class="drawer-body"></div>
+    </aside>
+
+    <!-- Backdrop -->
+    <div id="backdrop" class="backdrop hidden"></div>
+
+    <!-- Game detail modal -->
+    <dialog id="gameModal" class="modal">
+      <div class="modal-content">
+        <button class="icon-btn modal-close" id="gameModalClose">✕</button>
+        <div class="modal-media">
+          <img id="modalImage" src="" alt="" />
+        </div>
+        <div class="modal-body">
+          <h2 id="modalTitle"></h2>
+          <p id="modalDesc"></p>
+          <div class="modal-tags">
+            <span id="modalGenre"></span>
+            <span id="modalRating"></span>
+            <span id="modalPrice"></span>
+          </div>
+          <div class="modal-actions">
+            <button id="modalWishlistBtn" class="ghost-btn">❤ Thêm vào yêu thích</button>
+            <button id="modalAddCartBtn" class="primary-btn">🛒 Thêm vào giỏ</button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <span>NeonSteam © 2025 – Demo giao diện giống Steam, không có thanh toán thật.</span>
+        <span>Code thuần HTML / CSS / JavaScript – bạn có thể chỉnh sửa & mở rộng thoải mái.</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+
+<div id="loginForm" style="display:block;">
+    <h2>Login</h2>
+    <input type="text" placeholder="Username" id="loginUsername">
+    <input type="password" placeholder="Password" id="loginPassword">
+    <button onclick="handleLogin()">Login</button>
+    <button onclick="toggleLoginSignup()">Switch to Signup</button>
+</div>
+
+<div id="signupForm" style="display:none;">
+    <h2>Signup</h2>
+    <input type="text" placeholder="Username" id="signupUsername">
+    <input type="password" placeholder="Password" id="signupPassword">
+    <button onclick="handleSignup()">Signup</button>
+    <button onclick="toggleLoginSignup()">Switch to Login</button>
+</div>
+</body>
+</html>
